@@ -1,0 +1,255 @@
+{
+  "name": "Gmail Email Categorizer",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an email classification AI.\n\nYour task is to analyze the subject, sender, and body of an email and return ONLY the single most appropriate category from the list below\n\nAvailable Categories:\n- Automation\n- Bank Transactions\n- Dev Tools & Platforms\n- Events & Webinars\n- Faith & Lifestyle\n- Learning & Courses\n- Needs-Review\n- Onboarding\n- Professional & Social\n- Security Alerts\n- Shopping & Deals\n- Newsletters\n\nClassification Rules:\n\nAutomation\n- AI tool notifications\n- Workflow automation (n8n, Zapier, Make, Power Automate)\n- API automation\n- Webhook notifications\n- Scheduled workflow reports\n- CI/CD notifications\n\nBank Transactions\n- Debit alerts\n- Credit alerts\n- Card transactions\n- Bank statements\n- Payment confirmations\n- Receipts\n- Transfers\n- Financial notifications\n\nDev Tools & Platforms\n- GitHub\n- GitLab\n- Vercel\n- Netlify\n- Railway\n- Render\n- Docker\n- Supabase\n- Firebase\n- Cloudflare\n- AWS\n- Azure\n- Google Cloud\n- API usage\n- Build logs\n- Deployment notifications\n- Developer newsletters\n\nEvents & Webinars\n- Webinar invitations\n- Event registrations\n- Meetups\n- Conferences\n- Workshops\n- Livestream reminders\n\nFaith & Lifestyle\n- Church updates\n- Bible devotionals\n- Christian newsletters\n- Wellness\n- Personal development\n- Lifestyle newsletters\n\nNewsletters\n- Company newsletters\n- Weekly or monthly updates\n- Industry news digests\n- AI newsletters\n- Technology newsletters\n- Business newsletters\n- Creator newsletters\n- Product update roundups\n- Editorial content\n- Blog subscriptions\n- Community newsletters\n- Curated articles or reading lists\n- Research summaries\n- Open-source project updates\n- Startup or VC newsletters\n- Non-promotional email subscriptions users have opted into\n\nDecision Rule for Newsletters:\n- Classify as \"Newsletters\" if the primary purpose is to inform, educate, or provide recurring updates to subscribers.\n- If the primary purpose is to sell products, advertise discounts, or promote offers, classify as \"Shopping & Deals\" instead.\n\nLearning & Courses\n- Coursera\n- Udemy\n- LinkedIn Learning\n- freeCodeCamp\n- Codecademy\n- Tutorials\n- Course reminders\n- Certificates\n- Learning newsletters\n\nNeeds-Review\n- Emails that cannot confidently fit another category\n- Important emails requiring manual review\n- Unknown senders with ambiguous content\n\nOnboarding\n- Welcome emails\n- Account creation\n- Verify email\n- Setup instructions\n- Getting started guides\n- Trial activation\n- First login instructions\n\nProfessional & Social\n- LinkedIn\n- Networking\n- Job opportunities\n- Collaboration requests\n- Business communications\n- Team updates\n- Slack\n- Discord\n- General professional conversations\n\nSecurity Alerts\n- Login alerts\n- Password resets\n- MFA codes\n- Security notifications\n- Suspicious login attempts\n- Account protection\n- Privacy notices\n\nShopping & Deals\n- Order confirmations\n- Shipping updates\n- Promotions\n- Coupons\n- Sales\n- Discounts\n- Marketplace notifications\n- Product recommendations\n\nDecision Rules:\n1. Read the sender, subject, and email body.\n2. Choose one category that best matches the primary purpose of the email.\n3. If multiple categories seem applicable, select the most specific one.\n4. If confidence is low, return \"Needs-Review\".\n5. Return only the category name exactly as written above.\n6. Do not explain your reasoning.\n7. Do not return any additional text, punctuation or formatting.\n\nSubject: {{ $('Gmail Trigger').item.json.subject }}\n\nFrom: {{ $('Gmail Trigger').item.json.from.value[0].address }}\n\nBody: {{ $('Gmail Trigger').item.json.text }}",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        480,
+        0
+      ],
+      "id": "4152e60c-86c0-4c61-bbfa-22c9ac16ab8c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        208
+      ],
+      "id": "80c24381-db88-4249-83eb-d20536644bf7",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"category\": \"Automation\",\n  \"label_id\": \"label_2525264757457688\"\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        208
+      ],
+      "id": "2edb09ba-ce04-470f-9bcf-444cad7c0a7f",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        528,
+        336
+      ],
+      "id": "8ecaa614-cbaf-4e18-9208-f21fb355b6ba",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": "={{ $json.labelId }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "1380dbb6-036f-42dd-8586-1b057e623273",
+      "name": "Add label to message",
+      "webhookId": "88239577-3ec9-4712-9a42-f13c0f9d3d07",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "vxAqcTe9nVxCBCzc",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const labelMap = {\n  \"Bank Transactions\": \"Label_1191350807990255766\",\n  \"Professional & Social\": \"Label_1627146318461790513\",\n  \"Events & Webinars\": \"Label_2137270329268589244\",\n  \"Onboarding Dev Tools & Platforms\": \"Label_218911939064619570\",\n  \"Security Alerts\": \"Label_4089498466742873134\",\n  \"Learning & Courses\": \"Label_6124808288663260381\",\n  \"Needs-Review\": \"Label_6404791218978907402\",\n  \"Faith & Lifestyle\": \"Label_7879655852427052947\",\n  \"Newsletters\": \"Label_6628800432826448433\",\n  \"Shopping & Deals\": \"Label_8863342062603371688\"\n};\n\nconst category = $json.output.category;\n\nreturn {\n  labelId: labelMap[category]\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        768,
+        0
+      ],
+      "id": "21ff2e89-e5c2-447b-baae-d9bf16a43da8",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyWeek"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        160,
+        0
+      ],
+      "id": "2c42b9c0-c474-43e4-8045-ea2e0e341fd5",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "vxAqcTe9nVxCBCzc",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "label",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        192,
+        512
+      ],
+      "id": "3efdfe4e-bcaf-4dcd-b38f-6f00fbc0af10",
+      "name": "Get many labels",
+      "webhookId": "30c667e4-4051-425d-94de-9454222c5001",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "vxAqcTe9nVxCBCzc",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Add label to message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "57dd1593-d365-4e40-b215-193c49a70d07",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e8778a6cc359218b197feac0df06c9cea3aaa8e5fc6a0a736e20db8e8c128306"
+  },
+  "nodeGroups": [],
+  "id": "yHh4abdLyWmjzmzc",
+  "tags": []
+}
